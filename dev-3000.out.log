@@ -1,0 +1,26 @@
+
+> porfolio@0.1.0 dev
+> next dev -p 3000
+
+Starting content-collections content-collections.ts
+build started ...
+... finished build of 1 collection and 7 documents in 69ms
+start watching ...
+  ▲ Next.js 14.2.35
+  - Local:        http://localhost:3000
+  - Experiments (use with caution):
+    · turbo
+
+ ✓ Starting...
+ ✓ Ready in 10.6s
+ ○ Compiling / ...
+ ✓ Compiled / in 14.8s (1869 modules)
+ GET / 200 in 18231ms
+ GET / 200 in 1229ms
+ ✓ Compiled in 23.8s (1880 modules)
+ ✓ Compiled in 7.4s (904 modules)
+ ✓ Compiled in 1918ms (904 modules)
+ GET / 200 in 2563ms
+ ✓ Compiled in 15.8s (1880 modules)
+ ✓ Compiled in 10s (1880 modules)
+ ✓ Compiled in 3.9s (1880 modules)

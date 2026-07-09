@@ -1,0 +1,22 @@
+[CC DEPRECATED]: The configuration property "collections" is deprecated.
+Please use "content" instead.
+For more information, see:
+https://content-collections.dev/docs/deprecations/config-collections-property
+ ⨯ ./src/components/section/hero-section.tsx
+Error: Failed to read source code from C:\Users\Tabib Tjhie\Downloads\magicuidesign-portfolio-5ef12e4\porto\src\components\section\hero-section.tsx
+
+Caused by:
+    The system cannot find the file specified. (os error 2)
+
+Import trace for requested module:
+./src/components/section/hero-section.tsx
+./src/app/page.tsx
+ ⨯ ./src/components/section/about-sticky-section.tsx
+Error: Failed to read source code from C:\Users\Tabib Tjhie\Downloads\magicuidesign-portfolio-5ef12e4\porto\src\components\section\about-sticky-section.tsx
+
+Caused by:
+    The system cannot find the file specified. (os error 2)
+
+Import trace for requested module:
+./src/components/section/about-sticky-section.tsx
+./src/app/page.tsx
