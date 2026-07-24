@@ -113,7 +113,7 @@ export const DATA = {
   education: [
     {
       school: "SMK TI BAZMA",
-      href: "https://smktibazma,sch.id",
+      href: "https://smktibazma.sch.id",
       degree: "Sistem Informasi, Jaringan dan Aplikasi - SIJA",
       logoUrl: "/logo.webp",
       start: "2023",
