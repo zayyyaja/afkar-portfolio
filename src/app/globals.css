@@ -138,6 +138,15 @@
     background: transparent;
   }
 
+  /* Utility for hiding scrollbars while maintaining scroll functionality */
+  .scrollbar-hide::-webkit-scrollbar {
+    display: none;
+  }
+  .scrollbar-hide {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+  }
+
   html::-webkit-scrollbar-track,
   body::-webkit-scrollbar-track,
   *::-webkit-scrollbar-track,

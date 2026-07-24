@@ -32,6 +32,7 @@ export function EducationCard({
     >
       <div className="flex justify-between items-start">
         {logoUrl ? (
+          // eslint-disable-next-line @next/next/no-img-element
           <img
             src={logoUrl}
             alt={school}

@@ -123,6 +123,7 @@ export default function ProjectsSection() {
         {hoveredProject && (
           <>
             {hoveredProject.image ? (
+              // eslint-disable-next-line @next/next/no-img-element
               <img
                 src={hoveredProject.image}
                 alt={hoveredProject.title}

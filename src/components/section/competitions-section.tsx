@@ -24,10 +24,10 @@ export function CompetitionsSection() {
   return (
     <section ref={sectionRef} id="competitions" className="relative w-full bg-background transition-colors duration-1000 section-bg-color overflow-visible">
 
-      <Container className="relative pt-32 pb-16 z-10 flex flex-col items-center overflow-visible">
+      <Container className="relative pt-20 md:pt-28 pb-16 z-10 flex flex-col items-center overflow-visible">
 
         {/* Header Area */}
-        <div ref={headerRef} className="mb-24 w-full flex flex-col gap-6 md:gap-8 will-change-transform">
+        <div ref={headerRef} className="mb-12 md:mb-16 w-full flex flex-col gap-4 md:gap-6 will-change-transform">
           <p data-reveal="ui" className="text-lg md:text-xl font-medium text-muted-foreground">
             Perjalanan Kompetisi
           </p>
@@ -37,10 +37,10 @@ export function CompetitionsSection() {
         </div>
 
         {/* Stacking Cards Area */}
-        {/* The container has fixed height equal to the cards, overflow visible for sliding from 120vh */}
+        {/* Container height is measured and set dynamically at runtime via useCompetitionAnimation hook */}
         <div
           ref={cardsContainerRef}
-          className="relative w-full h-[600px] lg:h-[650px] mx-auto flex flex-col items-center overflow-visible"
+          className="relative w-full min-h-[450px] mx-auto flex flex-col items-center overflow-visible"
         >
           {competitions.map((comp, index) => (
             <div

@@ -19,34 +19,38 @@ import * as THREE from 'three';
 
 extend({ MeshLineGeometry, MeshLineMaterial });
 
-const CARD_MODEL      = '/assets/lanyard/card.glb';
+const CARD_MODEL = '/assets/lanyard/card.glb';
 const LANYARD_TEXTURE = '/assets/lanyard/lanyard.png';
-const BLANK_PIXEL     = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==';
+const BLANK_PIXEL = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==';
 
-const FRONT_UV_RECT = { x: 0,   y: 0, w: 0.5, h: 0.755 };
-const BACK_UV_RECT  = { x: 0.5, y: 0, w: 0.5, h: 0.757 };
+const FRONT_UV_RECT = { x: 0, y: 0, w: 0.5, h: 0.755 };
+const BACK_UV_RECT = { x: 0.5, y: 0, w: 0.5, h: 0.757 };
 
 interface LanyardProps {
-  position?:     [number, number, number];
-  gravity?:      [number, number, number];
-  fov?:          number;
-  transparent?:  boolean;
-  frontImage?:   string | null;
-  backImage?:    string | null;
-  imageFit?:     'cover' | 'contain';
+  position?: [number, number, number];
+  gravity?: [number, number, number];
+  fov?: number;
+  transparent?: boolean;
+  frontImage?: string | null;
+  backImage?: string | null;
+  imageFit?: 'cover' | 'contain';
   lanyardImage?: string | null;
   lanyardWidth?: number;
+  /** Geser jangkar tali di sumbu X (world space), tanpa mengubah lebar container.
+   *  Berguna saat container dibuat full-width tapi kartu tetap mau tampil di kanan/kiri. */
+  anchorX?: number;
 }
 
 interface BandProps {
-  maxSpeed?:     number;
-  minSpeed?:     number;
-  isMobile?:     boolean;
-  frontImage?:   string | null;
-  backImage?:    string | null;
-  imageFit?:     'cover' | 'contain';
+  maxSpeed?: number;
+  minSpeed?: number;
+  isMobile?: boolean;
+  frontImage?: string | null;
+  backImage?: string | null;
+  imageFit?: 'cover' | 'contain';
   lanyardImage?: string | null;
   lanyardWidth?: number;
+  anchorX?: number;
 }
 
 // Simpan lerped sebagai Map di luar component — hindari mutasi ref langsung
@@ -60,21 +64,22 @@ function getLerped(body: RapierRigidBody): THREE.Vector3 {
 }
 
 function Band({
-  maxSpeed     = 50,
-  minSpeed     = 0,
-  isMobile     = false,
-  frontImage   = null,
-  backImage    = null,
-  imageFit     = 'cover',
+  maxSpeed = 50,
+  minSpeed = 0,
+  isMobile = false,
+  frontImage = null,
+  backImage = null,
+  imageFit = 'cover',
   lanyardImage = null,
   lanyardWidth = 1,
+  anchorX = 0,
 }: BandProps) {
-  const band  = useRef<THREE.Mesh>(null!);
+  const band = useRef<THREE.Mesh>(null!);
   const fixed = useRef<RapierRigidBody>(null!);
-  const j1    = useRef<RapierRigidBody>(null!);
-  const j2    = useRef<RapierRigidBody>(null!);
-  const j3    = useRef<RapierRigidBody>(null!);
-  const card  = useRef<RapierRigidBody>(null!);
+  const j1 = useRef<RapierRigidBody>(null!);
+  const j2 = useRef<RapierRigidBody>(null!);
+  const j3 = useRef<RapierRigidBody>(null!);
+  const card = useRef<RapierRigidBody>(null!);
 
   const vec = useRef(new THREE.Vector3()).current;
   const ang = useRef(new THREE.Vector3()).current;
@@ -82,11 +87,11 @@ function Band({
   const dir = useRef(new THREE.Vector3()).current;
 
   const segmentProps: RigidBodyProps = {
-    type:           'dynamic',
-    canSleep:       true,
-    colliders:      false,
+    type: 'dynamic',
+    canSleep: true,
+    colliders: false,
     angularDamping: 4,
-    linearDamping:  4,
+    linearDamping: 4,
   };
 
   const { nodes, materials } = useGLTF(CARD_MODEL) as any;
@@ -98,7 +103,7 @@ function Band({
   });
 
   const frontTex = useTexture(frontImage || BLANK_PIXEL);
-  const backTex  = useTexture(backImage  || BLANK_PIXEL);
+  const backTex = useTexture(backImage || BLANK_PIXEL);
 
   const cardMap = useMemo(() => {
     const baseMap = materials.base.map as THREE.Texture;
@@ -108,7 +113,7 @@ function Band({
     const W = baseImg.width;
     const H = baseImg.height;
     const canvas = document.createElement('canvas');
-    canvas.width  = W;
+    canvas.width = W;
     canvas.height = H;
     const ctx = canvas.getContext('2d');
     if (!ctx) return baseMap;
@@ -116,16 +121,16 @@ function Band({
     ctx.drawImage(baseImg, 0, 0, W, H);
 
     const drawFitted = (img: HTMLImageElement, rect: typeof FRONT_UV_RECT) => {
-      const rx    = rect.x * W;
-      const ry    = rect.y * H;
-      const rw    = rect.w * W;
-      const rh    = rect.h * H;
-      const pick  = imageFit === 'contain' ? Math.min : Math.max;
+      const rx = rect.x * W;
+      const ry = rect.y * H;
+      const rw = rect.w * W;
+      const rh = rect.h * H;
+      const pick = imageFit === 'contain' ? Math.min : Math.max;
       const scale = pick(rw / img.width, rh / img.height);
-      const dw    = img.width  * scale;
-      const dh    = img.height * scale;
-      const dx    = rx + (rw - dw) / 2;
-      const dy    = ry + (rh - dh) / 2;
+      const dw = img.width * scale;
+      const dh = img.height * scale;
+      const dx = rx + (rw - dw) / 2;
+      const dy = ry + (rh - dh) / 2;
       ctx.save();
       ctx.beginPath();
       ctx.rect(rx, ry, rw, rh);
@@ -135,12 +140,12 @@ function Band({
     };
 
     if (frontImage && frontTex.image) drawFitted(frontTex.image as HTMLImageElement, FRONT_UV_RECT);
-    if (backImage  && backTex.image)  drawFitted(backTex.image  as HTMLImageElement, BACK_UV_RECT);
+    if (backImage && backTex.image) drawFitted(backTex.image as HTMLImageElement, BACK_UV_RECT);
 
-    const composite       = new THREE.CanvasTexture(canvas);
-    composite.colorSpace  = THREE.SRGBColorSpace;
-    composite.flipY       = baseMap.flipY;
-    composite.anisotropy  = 16;
+    const composite = new THREE.CanvasTexture(canvas);
+    composite.colorSpace = THREE.SRGBColorSpace;
+    composite.flipY = baseMap.flipY;
+    composite.anisotropy = 16;
     composite.needsUpdate = true;
     return composite;
   }, [frontImage, backImage, imageFit, frontTex, backTex, materials.base.map]);
@@ -160,8 +165,8 @@ function Band({
   const [hovered, hover] = useState(false);
 
   useRopeJoint(fixed, j1, [[0, 0, 0], [0, 0, 0], 1]);
-  useRopeJoint(j1,    j2, [[0, 0, 0], [0, 0, 0], 1]);
-  useRopeJoint(j2,    j3, [[0, 0, 0], [0, 0, 0], 1]);
+  useRopeJoint(j1, j2, [[0, 0, 0], [0, 0, 0], 1]);
+  useRopeJoint(j2, j3, [[0, 0, 0], [0, 0, 0], 1]);
   useSphericalJoint(j3, card, [[0, 0, 0], [0, 1.45, 0]]);
 
   useEffect(() => {
@@ -220,7 +225,7 @@ function Band({
 
   return (
     <>
-      <group position={[0, 4, 0]}>
+      <group position={[anchorX, 4, 0]}>
         <RigidBody ref={fixed} {...segmentProps} type="fixed" />
         <RigidBody ref={j1} position={[0.5, 0, 0]} {...segmentProps}>
           <BallCollider args={[0.1]} />
@@ -296,17 +301,19 @@ function Band({
 }
 
 useGLTF.preload(CARD_MODEL);
+useTexture.preload(LANYARD_TEXTURE);
 
 export default function Lanyard({
-  position     = [0, 0, 30],
-  gravity      = [0, -40, 0],
-  fov          = 20,
-  transparent  = true,
-  frontImage   = null,
-  backImage    = null,
-  imageFit     = 'cover',
+  position = [0, 0, 30],
+  gravity = [0, -40, 0],
+  fov = 20,
+  transparent = true,
+  frontImage = null,
+  backImage = null,
+  imageFit = 'cover',
   lanyardImage = null,
   lanyardWidth = 1,
+  anchorX = 0,
 }: LanyardProps) {
   const [isMobile, setIsMobile] = useState<boolean>(
     () => typeof window !== 'undefined' && window.innerWidth < 768
@@ -337,13 +344,14 @@ export default function Lanyard({
             imageFit={imageFit}
             lanyardImage={lanyardImage}
             lanyardWidth={lanyardWidth}
+            anchorX={anchorX}
           />
         </Physics>
         <Environment blur={0.75}>
-          <Lightformer intensity={2}  color="white" position={[0,   -1,  5]} rotation={[0, 0, Math.PI / 3]}           scale={[100, 0.1, 1]} />
-          <Lightformer intensity={3}  color="white" position={[-1,  -1,  1]} rotation={[0, 0, Math.PI / 3]}           scale={[100, 0.1, 1]} />
-          <Lightformer intensity={3}  color="white" position={[1,    1,  1]} rotation={[0, 0, Math.PI / 3]}           scale={[100, 0.1, 1]} />
-          <Lightformer intensity={10} color="white" position={[-10,  0, 14]} rotation={[0, Math.PI / 2, Math.PI / 3]} scale={[100, 10,  1]} />
+          <Lightformer intensity={2} color="white" position={[0, -1, 5]} rotation={[0, 0, Math.PI / 3]} scale={[100, 0.1, 1]} />
+          <Lightformer intensity={3} color="white" position={[-1, -1, 1]} rotation={[0, 0, Math.PI / 3]} scale={[100, 0.1, 1]} />
+          <Lightformer intensity={3} color="white" position={[1, 1, 1]} rotation={[0, 0, Math.PI / 3]} scale={[100, 0.1, 1]} />
+          <Lightformer intensity={10} color="white" position={[-10, 0, 14]} rotation={[0, Math.PI / 2, Math.PI / 3]} scale={[100, 10, 1]} />
         </Environment>
       </Canvas>
     </div>

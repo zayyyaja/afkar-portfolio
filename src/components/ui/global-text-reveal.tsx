@@ -11,12 +11,14 @@ gsap.registerPlugin(ScrollTrigger);
 
 export function GlobalTextReveal() {
   const pathname = usePathname();
-  const [isReducedMotion, setIsReducedMotion] = useState(false);
+  // Read the initial value lazily in useState to avoid calling setState synchronously in an effect
+  const [isReducedMotion, setIsReducedMotion] = useState(() => {
+    if (typeof window === "undefined") return false;
+    return window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  });
 
   useEffect(() => {
     const mediaQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
-    setIsReducedMotion(mediaQuery.matches);
-    
     const handler = (e: MediaQueryListEvent) => setIsReducedMotion(e.matches);
     if (mediaQuery.addEventListener) {
       mediaQuery.addEventListener("change", handler);

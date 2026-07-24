@@ -91,8 +91,8 @@ export default function HeroSection() {
         tl.fromTo(
           lanyardRef.current,
           { y: isDesktop ? -120 : 24, rotate: isDesktop ? -4 : 0, opacity: 0 },
-          { y: 0, rotate: 0, opacity: 1, duration: 1.45, ease: "expo.out" },
-          "-=0.7"
+          { y: 0, rotate: 0, opacity: 1, duration: 1, ease: "expo.out" },
+          "-=1.1"
         );
       }
 
@@ -212,15 +212,20 @@ export default function HeroSection() {
       ) : null}
 
       {isDesktop ? (
+        // Container full-width & full-height (bukan cuma kolom kanan) supaya
+        // kartu bisa di-drag ke mana pun tanpa pernah terpotong batas kotak.
+        // Posisi visual "di kanan" dijaga lewat prop anchorX (offset 3D),
+        // bukan lewat lebar CSS-nya.
         <div
           ref={lanyardRef}
-          className="pointer-events-none absolute inset-y-0 right-0 z-40 w-[48%] lg:w-[44%]"
+          className="pointer-events-none absolute inset-0 z-40"
           aria-hidden="true"
         >
           <Lanyard
             position={[0, 0, 16]}
             gravity={[0, -40, 0]}
             fov={20}
+            anchorX={3}
             frontImage="/Me.png"
             imageFit="cover"
             lanyardImage="/assets/lanyard/lanyard.png"
@@ -237,7 +242,7 @@ export default function HeroSection() {
                 data-reveal="hero-heading"
                 className="font-sans text-[clamp(2.5rem,6vw,4.5rem)] font-semibold leading-none tracking-tighter"
               >
-                Halo 👋, I'm <br />
+                Halo 👋, I&apos;m <br />
                 <span className="text-foreground">Fawwaz Imtiyazul Afkar</span>
               </h2>
             ) : (
@@ -255,12 +260,12 @@ export default function HeroSection() {
                   data-reveal="hero-heading"
                   className="font-sans text-[clamp(2.5rem,6vw,4.5rem)] font-semibold leading-none tracking-tighter"
                 >
-                  Halo 👋, I'm <br />
+                  Halo 👋, I&apos;m <br />
                   <span ref={typingRef} aria-hidden="true" className="text-foreground"></span>
                   <span aria-hidden="true" className="animate-cursor-blink font-light text-muted-foreground">|</span>
                 </h2>
                 <p className="sr-only">
-                  Hai, I'm Fawwaz Imtiyazul Afkar.
+                  Hai, I&apos;m Fawwaz Imtiyazul Afkar.
                 </p>
               </>
             )}

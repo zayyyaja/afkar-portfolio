@@ -118,6 +118,7 @@ export default function WorkSection() {
         className="overflow-hidden rounded-2xl shadow-2xl bg-card border border-border/10 w-[300px] h-[200px] md:w-[400px] md:h-[260px] hidden md:block" // Hidden on mobile for better UX
       >
         {hoveredWork && ((hoveredWork as any).image || hoveredWork.logoUrl) && (
+          // eslint-disable-next-line @next/next/no-img-element
           <img 
             src={(hoveredWork as any).image || hoveredWork.logoUrl} 
             alt={hoveredWork.company} 
